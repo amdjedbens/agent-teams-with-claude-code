@@ -1,0 +1,15 @@
+{
+  "name": "agent-teams-with-claude-code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A working example of a Claude Code agent team — PR Shepherd + four specialist teammates.",
+  "scripts": {
+    "test": "node tests/validate-agents.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amdjedbens/agent-teams-with-claude-code.git"
+  },
+  "author": "amdjedbens",
+  "license": "MIT"
+}

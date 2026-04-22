@@ -1,0 +1,61 @@
+diff --git a/src/cart.js b/src/cart.js
+index 1a2b3c4..5d6e7f8 100644
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -12,9 +12,14 @@ function addItem(cart, item) {
+   return cart;
+ }
+
+-function totalPrice(cart) {
+-  return cart.items.reduce((sum, item) => sum + item.price, 0);
++function totalPrice(cart, { includeTax = false, taxRate = 0.0 } = {}) {
++  const subtotal = cart.items.reduce((sum, item) => sum + item.price * item.qty, 0);
++  return includeTax ? subtotal * (1 + taxRate) : subtotal;
+ }
+
+-module.exports = { addItem, totalPrice };
++function applyDiscount(cart, code) {
++  const discount = DISCOUNTS[code];
++  return discount ? { ...cart, total: cart.total - discount } : cart;
++}
++
++module.exports = { addItem, totalPrice, applyDiscount };
+diff --git a/src/discounts.js b/src/discounts.js
+new file mode 100644
+index 0000000..9a8b7c6
+--- /dev/null
++++ b/src/discounts.js
+@@ -0,0 +1,6 @@
++const DISCOUNTS = {
++  'WELCOME10': 10,
++  'SPRING25': 25,
++};
++
++module.exports = DISCOUNTS;
+diff --git a/test/cart.test.js b/test/cart.test.js
+index abc1234..def5678 100644
+--- a/test/cart.test.js
++++ b/test/cart.test.js
+@@ -18,4 +18,12 @@ describe('cart', () => {
+     addItem(cart, { price: 20 });
+     expect(totalPrice(cart)).toBe(30);
+   });
++
++  it('computes total with tax when requested', () => {
++    const cart = { items: [{ price: 100, qty: 1 }] };
++    expect(totalPrice(cart, { includeTax: true, taxRate: 0.1 })).toBe(110);
++  });
+ });
+diff --git a/README.md b/README.md
+index 1111111..2222222 100644
+--- a/README.md
++++ b/README.md
+@@ -22,7 +22,7 @@ const cart = { items: [] };
+ addItem(cart, { name: 'book', price: 15 });
+
+ // Get the total
+-const total = totalPrice(cart); // => 15
++const total = totalPrice(cart); // => 15
+ ```
+
+ ## API
